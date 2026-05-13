@@ -1,0 +1,6 @@
+{
+  "name": "NeuroScan AI",
+  "description": "Futuristic AI-powered health analysis platform featuring real-time tracking, mood analysis, and personalized wellness plans.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}

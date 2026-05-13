@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --color-neon-cyan: #22d3ee; /* cyan-400 equivalent */
+  --color-neon-blue: #2563eb; /* blue-600 equivalent */
+  --color-medical-bg: #050a0f;
+  --color-glass: rgba(255, 255, 255, 0.03);
+  --color-glass-border: rgba(255, 255, 255, 0.1);
+  --color-bento-border: rgba(34, 211, 238, 0.2);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-medical-bg text-white font-sans antialiased selection:bg-neon-cyan/30;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    background: var(--color-glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--color-glass-border);
+    border-radius: 1.5rem;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .bento-card {
+    background: var(--color-glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--color-glass-border);
+    border-radius: 1.5rem;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    @apply p-6 flex flex-col relative;
+  }
+
+  .neon-text-glow {
+    @apply [text-shadow:0_0_15px_rgba(34,211,238,0.4)];
+  }
+
+  .neon-border-glow {
+    @apply border-neon-cyan/30 shadow-[0_0_15px_rgba(34,211,238,0.1)];
+  }
+
+  .scan-line {
+    @apply absolute inset-0 pointer-events-none;
+    background: linear-gradient(
+      to bottom,
+      transparent 50%,
+      rgba(0, 242, 255, 0.02) 50%
+    );
+    background-size: 100% 4px;
+  }
+}

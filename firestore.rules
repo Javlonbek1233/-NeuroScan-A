@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitives & Global Helpers
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity Validations
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) && 
+             data.keys().size() <= 7 &&
+             data.uid is string && data.uid == request.auth.uid &&
+             data.email is string && data.email.size() <= 256 &&
+             data.createdAt == request.time &&
+             (data.get('dailyHealthScore', 0) is number || data.get('dailyHealthScore', 0) == null);
+    }
+
+    function isValidHealthMetric(data) {
+      return data.keys().hasAll(['userId', 'date', 'updatedAt']) &&
+             data.userId == request.auth.uid &&
+             data.date is string && data.date.size() == 10 &&
+             data.updatedAt == request.time;
+    }
+
+    function isValidMoodLog(data) {
+      return data.keys().hasAll(['userId', 'timestamp', 'moodScore']) &&
+             data.userId == request.auth.uid &&
+             data.moodScore is int && data.moodScore >= 1 && data.moodScore <= 5;
+    }
+
+    // Match Groups
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && 
+                      isValidUser(incoming()) && 
+                      incoming().uid == existing().uid &&
+                      incoming().createdAt == existing().createdAt &&
+                      (
+                        // Action: Update Score
+                        incoming().diff(existing()).affectedKeys().hasOnly(['dailyHealthScore', 'lastAnalyzedAt', 'updatedAt']) ||
+                        // Action: Update Profile
+                        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL'])
+                      );
+      
+      match /healthMetrics/{metricId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(metricId);
+        allow create: if isOwner(userId) && isValidHealthMetric(incoming()) && isValidId(metricId);
+        allow update: if isOwner(userId) && isValidHealthMetric(incoming()) && isValidId(metricId);
+      }
+
+      match /moodLogs/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow create: if isOwner(userId) && isValidMoodLog(incoming()) && isValidId(logId);
+      }
+
+      match /wellnessPlans/{planId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(planId);
+        allow create: if isOwner(userId) && isValidId(planId);
+      }
+
+      match /reminders/{reminderId} {
+        allow list: if isOwner(userId);
+        allow get, write: if isOwner(userId) && isValidId(reminderId);
+      }
+    }
+  }
+}

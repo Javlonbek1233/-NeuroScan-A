@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information and health snapshot",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "dailyHealthScore": { "type": "number" },
+        "lastAnalyzedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "HealthMetric": {
+      "title": "Health Metric",
+      "description": "Daily activity, sleep, and hydration data",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "steps": { "type": "integer" },
+        "sleepMinutes": { "type": "integer" },
+        "waterIntakeMl": { "type": "integer" },
+        "heartRateAvg": { "type": "integer" },
+        "caloriesBurned": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date"]
+    },
+    "MoodLog": {
+      "title": "Mood Log",
+      "description": "User mood reports",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "moodScore": { "type": "integer" },
+        "moodLabel": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["userId", "timestamp", "moodScore"]
+    },
+    "WellnessPlan": {
+      "title": "Wellness Plan",
+      "description": "AI-generated personalized wellness plan",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "planSteps": { "type": "array", "items": { "type": "string" } },
+        "aiInsights": { "type": "string" },
+        "isCurrent": { "type": "boolean" }
+      },
+      "required": ["userId", "generatedAt"]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Health and wellness notifications",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["water", "move", "mood", "sleep"] },
+        "time": { "type": "string" },
+        "message": { "type": "string" },
+        "isEnabled": { "type": "boolean" }
+      },
+      "required": ["userId", "type", "time"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Primary user profiles"
+    },
+    "/users/{userId}/healthMetrics/{metricId}": {
+      "schema": "HealthMetric",
+      "description": "Daily metrics for each user"
+    },
+    "/users/{userId}/moodLogs/{logId}": {
+      "schema": "MoodLog",
+      "description": "Historical mood data"
+    },
+    "/users/{userId}/wellnessPlans/{planId}": {
+      "schema": "WellnessPlan",
+      "description": "Personalized plans"
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": "Reminder",
+      "description": "User notifications"
+    }
+  }
+}
